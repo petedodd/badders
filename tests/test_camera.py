@@ -1,11 +1,11 @@
 """Does the camera see things the way your eyes do?
 
-Run with:  python3 test_camera.py
+Run with:  python3 -m tests.test_camera
 """
-from camera import TARGET, Camera
-from canvas import Canvas
-from court import BACK_LINE, SIDE_LINE
-from views import VIEWS
+from badders.camera import TARGET, Camera
+from badders.canvas import Canvas
+from badders.court import BACK_LINE, SIDE_LINE
+from badders.views import VIEWS
 
 canvas = Canvas(120, 38)
 MIDDLE = (canvas.width / 2, canvas.height / 2)

@@ -1,17 +1,17 @@
 """A full game of singles against the computer.
 
-Run with:  python3 match.py
+Run with:  python3 -m badders.match
 """
 from collections import namedtuple
 
-import opponent as brain
-from look import draw_flight
-from physics import Moment
-from play import BLUE, GREY, RED, WHITE, YELLOW, draw_scene, play
-from players import STAND_OFF, SWING_TIME, Player
-from rules import Score, is_in, serve_is_in
-from shots import GOOD_TIMING, HIGH_SERVE, LOW_SERVE, SHOTS, hit
-from terminal import run
+from badders import opponent as brain
+from badders.look import draw_flight
+from badders.physics import Moment
+from badders.play import BLUE, GREY, RED, WHITE, YELLOW, draw_scene, play
+from badders.players import STAND_OFF, SWING_TIME, Player
+from badders.rules import Score, is_in, serve_is_in
+from badders.shots import GOOD_TIMING, HIGH_SERVE, LOW_SERVE, POWERS, SHOTS, hit, with_power
+from badders.terminal import run
 
 SERVE_HEIGHT = 1.1    # the rules say below 1.15 m
 AIM_WIDTH = 1.9       # how far from the middle h and l aim
@@ -27,6 +27,7 @@ class Match:
     def __init__(self):
         self.players = {1: Player(0, -3.8, 1, BLUE), -1: Player(0, 3.8, -1, RED)}
         self.slow, self.air = False, True
+        self.power = 0              # -1 soft, 0 normal, 1 hard: stays until you change it
         self.set_level(brain.LEVELS[1])
         self.new_game()
 
@@ -42,6 +43,11 @@ class Match:
         if "d" in pressed:
             place = brain.LEVELS.index(self.level) + 1
             self.set_level(brain.LEVELS[place % len(brain.LEVELS)])   # after the last, back to the first
+
+    def change_power(self, pressed):
+        """k is harder and j is softer (up and down, as in the vim editor)."""
+        change = ("k" in pressed) - ("j" in pressed)
+        self.power = max(-1, min(1, self.power + change))
 
     def new_game(self):
         self.score = Score()
@@ -65,6 +71,7 @@ class Match:
 
     def update(self, dt, pressed, aim=0):
         self.change_settings(pressed)
+        self.change_power(pressed)
         if self.slow:
             dt *= SLOW
         self.now += dt
@@ -91,7 +98,7 @@ class Match:
             elif server == 1:
                 for key in pressed:
                     if key in SHOTS:
-                        shot = HIGH_SERVE if key in "14" else LOW_SERVE
+                        shot = with_power(HIGH_SERVE if key in "14" else LOW_SERVE, self.power)
             if shot:
                 middle_of_box = -1.3 * self.court * server
                 self.start_swing(server, shot, middle_of_box + 0.8 * aim, 0)
@@ -107,7 +114,7 @@ class Match:
             if receiver == 1:
                 for key in pressed:
                     if key in SHOTS and self.players[1].swing_age is None:
-                        self.your_swing(SHOTS[key], aim * AIM_WIDTH)
+                        self.your_swing(with_power(SHOTS[key], self.power), aim * AIM_WIDTH)
                         break
             elif self.reply and self.now >= self.reply.time - SWING_TIME / 2:
                 self.start_swing(-1, *self.reply[1:])
@@ -202,8 +209,10 @@ class Match:
                               f"   height {flying.position[2]:.1f} m", YELLOW)
         settings = self.level.name + ("  SLOW MOTION" if self.slow else "") + ("" if self.air else "  NO AIR")
         canvas.text(canvas.columns - len(settings) - 1, 0, settings, WHITE)
+        power = f"power: {POWERS[self.power]}"
+        canvas.text(canvas.columns - len(power) - 1, 1, power, BLUE if self.power else GREY)
         canvas.text(1, canvas.rows - 2, "s slow motion   a air on/off   d difficulty   g graphics   n new game (when over)", GREY)
-        canvas.text(1, canvas.rows - 1, "1 clear  2 drop  3 smash  4 lift   hold h/l aim left/right   arrows +/- p c view   q quit", GREY)
+        canvas.text(1, canvas.rows - 1, "1 clear  2 drop  3 smash  4 lift   hold h/l aim   j/k power   arrows +/- p c view   q quit", GREY)
 
 
 if __name__ == "__main__":

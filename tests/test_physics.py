@@ -1,9 +1,9 @@
 """Is our physics right? Compare it with answers we can work out another way.
 
-Run with:  python3 test_physics.py
+Run with:  python3 -m tests.test_physics
 """
 import math
-from physics import GRAVITY, TERMINAL_SPEED, fly, launch
+from badders.physics import GRAVITY, TERMINAL_SPEED, fly, launch
 
 
 def close(ours, exact, within):

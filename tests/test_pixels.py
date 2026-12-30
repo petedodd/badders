@@ -1,14 +1,14 @@
 """Does the pixel canvas draw, and send its picture correctly?  (Needs Pillow.)
 
-Run with:  python3 test_pixels.py
+Run with:  python3 -m tests.test_pixels
 """
 import base64
 import re
 import zlib
 
-from camera import Camera
-from court import draw_court
-from pixels import BACKGROUND, CHUNK, MOST_PIXELS, PixelCanvas
+from badders.camera import Camera
+from badders.court import draw_court
+from badders.pixels import BACKGROUND, CHUNK, MOST_PIXELS, PixelCanvas
 
 
 def test_line_is_drawn_with_soft_edges():

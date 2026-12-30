@@ -2,7 +2,7 @@
 import random
 from collections import namedtuple
 
-from shots import HIGH_SERVE, LOW_SERVE, SHOTS
+from badders.shots import HIGH_SERVE, LOW_SERVE, SHOTS
 
 # speed = how fast it runs, in m/s (yours is TOP_SPEED in players.py)
 # timing_error = typical seconds early or late: smaller is a better player

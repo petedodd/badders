@@ -1,5 +1,5 @@
 """The rules of singles: what's in, who scores, who serves from where."""
-from court import BACK_LINE, SERVICE_LINE, SINGLES_SIDE_LINE
+from badders.court import BACK_LINE, SERVICE_LINE, SINGLES_SIDE_LINE
 
 WIN, MOST = 21, 30   # first to 21, two points clear, but 30 always wins
 

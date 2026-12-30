@@ -6,22 +6,33 @@ Inside this file we pretend the hitter is always at the -y end, hitting towards 
 import math
 from collections import namedtuple
 
-from court import NET_HEIGHT, SIDE_LINE
-from physics import Moment, fly, launch
+from badders.court import NET_HEIGHT, SIDE_LINE
+from badders.physics import Moment, fly, launch
 
 # depth = how far past the net to land (metres). A smash has a fixed speed instead.
-Shot = namedtuple("Shot", "name angle depth speed")
+# step = how much one notch of power adds to the depth (or, for a smash, to the speed in m/s)
+Shot = namedtuple("Shot", "name angle depth speed step")
 SHOTS = {
-    "1": Shot("clear", 44, 5.8, None),
-    "2": Shot("drop", -6, 1.4, None),
-    "3": Shot("smash", -30, None, 60),
-    "4": Shot("lift", 60, 5.8, None),
+    "1": Shot("clear", 44, 5.8, None, 0.5),
+    "2": Shot("drop", -6, 1.4, None, 0.7),
+    "3": Shot("smash", -30, None, 60, 12),
+    "4": Shot("lift", 60, 5.8, None, 0.5),
 }
-LOW_SERVE, HIGH_SERVE = Shot("low serve", 20, 2.5, None), Shot("high serve", 56, 5.8, None)
+LOW_SERVE = Shot("low serve", 20, 2.5, None, 0.35)
+HIGH_SERVE = Shot("high serve", 56, 5.8, None, 0.5)
+
+POWERS = {-1: "soft", 0: "normal", 1: "hard"}
 
 GOOD_TIMING = 0.15   # seconds early or late that still counts as a hit
 NET_GAP = 0.2        # try to clear the net by this much
 ROUGH = 0.004        # bigger time steps, for quick guesses
+
+
+def with_power(shot, power):
+    """The same shot, hit softer (-1) or harder (1)."""
+    if shot.speed:
+        return shot._replace(speed=shot.speed + power * shot.step)
+    return shot._replace(depth=shot.depth + power * shot.step)
 
 
 def turn_round(point, facing):

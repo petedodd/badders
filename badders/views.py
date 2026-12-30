@@ -1,7 +1,7 @@
 """Moving the view during a game: hold keys to move, or glide to a favourite view."""
 import math
 
-from camera import CLOSEST, FURTHEST, Camera
+from badders.camera import CLOSEST, FURTHEST, Camera
 
 # key: (turn, tilt, distance)
 VIEWS = {"p": (0, 9, 13), "c": (41, 17, 14.5)}   # player view, corner view
@@ -10,7 +10,7 @@ VIEWS = {"p": (0, 9, 13), "c": (41, 17, 14.5)}   # player view, corner view
 MOVES = {"left": (-90, 0, 0), "right": (90, 0, 0), "up": (0, 45, 0), "down": (0, -45, 0),
          "+": (0, 0, -15), "=": (0, 0, -15), "-": (0, 0, 15)}
 
-AIM_LEFT, AIM_RIGHT = "h", "l"   # as in the vim editor; j and k are saved for power
+AIM_LEFT, AIM_RIGHT = "h", "l"   # as in the vim editor; j and k are power, in match.py
 
 GLIDE = 6   # bigger means the camera catches up faster
 

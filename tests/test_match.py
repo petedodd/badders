@@ -1,14 +1,14 @@
 """Do the shots, the rules and a whole game work?
 
-Run with:  python3 test_match.py
+Run with:  python3 -m tests.test_match
 """
 import random
 
-from court import NET_HEIGHT
-from match import Match
-from physics import fly, launch
-from rules import Score, is_in, serve_is_in
-from shots import HIGH_SERVE, LOW_SERVE, SHOTS, hit
+from badders.court import NET_HEIGHT
+from badders.match import Match
+from badders.physics import fly, launch
+from badders.rules import Score, is_in, serve_is_in
+from badders.shots import HIGH_SERVE, LOW_SERVE, SHOTS, hit, with_power
 
 CLEAR, DROP, SMASH, LIFT = SHOTS["1"], SHOTS["2"], SHOTS["3"], SHOTS["4"]
 HIGH_BACK, LOW_FRONT, LOW_BACK = (-1, -5, 2.4), (1, -1, 0.6), (0, -5, 0.6)
@@ -66,10 +66,44 @@ def test_serves_land_in_the_diagonal_box():
     for facing in (1, -1):
         for court in (1, -1):
             start = (0.95 * court * facing, -2.25 * facing, 1.1)
-            for serve in (LOW_SERVE, HIGH_SERVE):
+            for serve in [with_power(s, p) for s in (LOW_SERVE, HIGH_SERVE) for p in (-1, 0, 1)]:
                 for nudge in (-0.8, 0, 0.8):
                     path = hit(serve, start, facing, -1.3 * court * facing + nudge)
                     assert serve_is_in(path[-1].position, facing, court), (facing, court, serve.name, nudge)
+
+
+def test_power_keys_stop_at_soft_and_hard():
+    match = Match()
+    for key, power in (("k", 1), ("k", 1), ("j", 0), ("j", -1), ("j", -1), ("k", 0)):
+        match.update(1 / 30, [key])
+        assert match.power == power
+
+
+def test_more_power_goes_deeper_and_stays_in():
+    for shot, start in ((CLEAR, HIGH_BACK), (DROP, HIGH_BACK), (LIFT, LOW_FRONT)):
+        soft, normal, hard = (hit(with_power(shot, power), start, 1, 1)[-1].position for power in (-1, 0, 1))
+        assert soft[1] < normal[1] < hard[1] and is_in(soft, 1) and is_in(hard, 1), shot.name
+
+
+def test_a_hard_smash_is_faster_and_stays_in():
+    for start in (HIGH_BACK, (0, -3.8, 2.4), (0, -2, 2.4)):
+        soft, normal, hard = (hit(with_power(SMASH, power), start, 1, 1) for power in (-1, 0, 1))
+        assert soft[0].speed < normal[0].speed < hard[0].speed
+        assert is_in(soft[-1].position, 1) and is_in(hard[-1].position, 1), start
+
+
+def test_power_changes_the_shot_you_play():
+    lands = []
+    for keys in (["j"], [], ["k"]):
+        match = Match()
+        while any(player.running for player in match.players.values()) or match.now == 0:
+            match.update(1 / 30, [])
+        match.update(1 / 30, keys)
+        match.update(1 / 30, ["1"])
+        while match.state == "serve":
+            match.update(1 / 30, [])
+        lands.append(match.path[-1].position[1])
+    assert lands[0] < lands[1] < lands[2]
 
 
 def score(yours, theirs):

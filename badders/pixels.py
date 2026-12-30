@@ -10,7 +10,7 @@ import zlib
 
 from PIL import Image, ImageDraw
 
-from canvas import Canvas
+from badders.canvas import Canvas
 
 BACKGROUND = (14, 17, 22)
 MOST_PIXELS = 2_100_000   # windows bigger than full HD get a stretched picture, to keep the game quick

@@ -1,17 +1,17 @@
 """Look round the 3D court and watch shots from anywhere.
 
-Run with:  python3 look.py
+Run with:  python3 -m badders.look
 """
 import shutil
 import time
 
-from camera import Camera
-from canvas import Canvas
-from court import draw_court
-from lab import SHOTS, result
-from physics import fly, launch
-from terminal import read_key, run
-from views import VIEWS
+from badders.camera import Camera
+from badders.canvas import Canvas
+from badders.court import draw_court
+from badders.lab import SHOTS, result
+from badders.physics import fly, launch
+from badders.terminal import read_key, run
+from badders.views import VIEWS
 
 WHITE, YELLOW, PURPLE = (230, 230, 235), (255, 225, 90), (165, 120, 210)
 GREY, SHADOW = (120, 130, 140), (110, 100, 50)

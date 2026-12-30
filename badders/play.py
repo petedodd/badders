@@ -1,21 +1,21 @@
 """Practice: the opponent feeds you shots, you run by yourself, and you time the swing.
 
-Run with:  python3 play.py
+Run with:  python3 -m badders.play
 """
 import random
 import shutil
 
-from canvas import Canvas
-from court import draw_court
-from lab import SHOTS
-from look import draw_flight
-from physics import fly, launch
-from players import SWING_TIME, Player
-from terminal import Clock, Keyboard, cell_size, run
-from views import VIEWS, View
+from badders.canvas import Canvas
+from badders.court import draw_court
+from badders.lab import SHOTS
+from badders.look import draw_flight
+from badders.physics import fly, launch
+from badders.players import SWING_TIME, Player
+from badders.terminal import Clock, Keyboard, cell_size, run
+from badders.views import VIEWS, View
 
 try:
-    import pixels
+    from badders import pixels
 except ImportError:   # Pillow isn't installed: braille only
     pixels = None
 

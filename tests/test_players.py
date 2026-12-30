@@ -1,14 +1,14 @@
 """Do the players, the moving view and the keyboard behave?
 
-Run with:  python3 test_players.py
+Run with:  python3 -m tests.test_players
 """
 import math
 import random
 
-from play import feed
-from players import SWING_TIME, TOP_SPEED, Player
-from terminal import Keyboard
-from views import View
+from badders.play import feed
+from badders.players import SWING_TIME, TOP_SPEED, Player
+from badders.terminal import Keyboard
+from badders.views import View
 
 
 def new_player():

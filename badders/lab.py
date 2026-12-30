@@ -1,14 +1,14 @@
 """The physics lab: hit a shuttle and see its path from the side.
 
-Run with:  python3 lab.py
+Run with:  python3 -m badders.lab
 """
 import shutil
 import time
 
-from canvas import Canvas
-from court import BACK_LINE, NET_HEIGHT, SERVICE_LINE
-from physics import fly, launch
-from terminal import read_key, run
+from badders.canvas import Canvas
+from badders.court import BACK_LINE, NET_HEIGHT, SERVICE_LINE
+from badders.physics import fly, launch
+from badders.terminal import read_key, run
 
 GREEN, GREY, WHITE = (70, 150, 110), (120, 130, 140), (230, 230, 235)
 YELLOW, PURPLE = (255, 225, 90), (165, 120, 210)

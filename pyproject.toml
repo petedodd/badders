@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "badders"
+description = "Badminton in the terminal, with real shuttle physics"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Pete Dodd" }]
+requires-python = ">=3.9"
+dynamic = ["version"]
+
+[project.optional-dependencies]
+pixels = ["Pillow"]   # smooth graphics in Ghostty and Kitty
+
+[project.scripts]
+badders = "badders.__main__:main"
+
+[tool.setuptools]
+packages = ["badders"]
+
+[tool.setuptools.dynamic]
+version = { attr = "badders.__version__" }
