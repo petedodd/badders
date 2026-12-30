@@ -27,7 +27,7 @@ class Match:
     def __init__(self):
         self.players = {1: Player(0, -3.8, 1, BLUE), -1: Player(0, 3.8, -1, RED)}
         self.slow, self.air = False, True
-        self.power = 0              # -1 soft, 0 normal, 1 hard: stays until you change it
+        self.power = 0              # -1 soft, 0 normal, 1 hard: back to normal after each shot
         self.set_level(brain.LEVELS[1])
         self.new_game()
 
@@ -48,6 +48,11 @@ class Match:
         """k is harder and j is softer (up and down, as in the vim editor)."""
         change = ("k" in pressed) - ("j" in pressed)
         self.power = max(-1, min(1, self.power + change))
+
+    def powered(self, shot):
+        """Your shot with the power you chose, which then goes back to normal."""
+        shot, self.power = with_power(shot, self.power), 0
+        return shot
 
     def new_game(self):
         self.score = Score()
@@ -98,7 +103,7 @@ class Match:
             elif server == 1:
                 for key in pressed:
                     if key in SHOTS:
-                        shot = with_power(HIGH_SERVE if key in "14" else LOW_SERVE, self.power)
+                        shot = self.powered(HIGH_SERVE if key in "14" else LOW_SERVE)
             if shot:
                 middle_of_box = -1.3 * self.court * server
                 self.start_swing(server, shot, middle_of_box + 0.8 * aim, 0)
@@ -114,7 +119,7 @@ class Match:
             if receiver == 1:
                 for key in pressed:
                     if key in SHOTS and self.players[1].swing_age is None:
-                        self.your_swing(with_power(SHOTS[key], self.power), aim * AIM_WIDTH)
+                        self.your_swing(self.powered(SHOTS[key]), aim * AIM_WIDTH)
                         break
             elif self.reply and self.now >= self.reply.time - SWING_TIME / 2:
                 self.start_swing(-1, *self.reply[1:])

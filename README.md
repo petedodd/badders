@@ -80,7 +80,7 @@ python3 -m badders
 | --- | --- |
 | `1` `2` `3` `4` | Swing: clear, drop, smash, lift. When serving, `1` or `4` is high, `2` or `3` is low |
 | `h` `l` | Hold while you swing to aim left or right, as you see it on screen |
-| `k` `j` | More or less power: soft, normal or hard. It stays until you change it |
+| `k` `j` | More or less power: soft, normal or hard. It goes back to normal after each shot |
 | arrows, `+` `-` | Move the view, zoom |
 | `p` `c` | Player view, corner view |
 | `d` | Difficulty: easy, medium, hard, expert |

@@ -100,10 +100,22 @@ def test_power_changes_the_shot_you_play():
             match.update(1 / 30, [])
         match.update(1 / 30, keys)
         match.update(1 / 30, ["1"])
+        assert match.power == 0                # back to normal once you've swung
         while match.state == "serve":
             match.update(1 / 30, [])
         lands.append(match.path[-1].position[1])
     assert lands[0] < lands[1] < lands[2]
+
+
+def test_power_goes_back_to_normal_after_a_rally_shot():
+    random.seed(4)
+    match = Match()
+    while not (match.state == "rally" and robot(match)):   # serve, then wait for a shot to return
+        match.update(1 / 30, [robot(match)] if robot(match) else [])
+    match.update(1 / 30, ["k"])
+    assert match.power == 1
+    match.update(1 / 30, ["4"])
+    assert match.power == 0 and match.swing.shot == with_power(LIFT, 1)
 
 
 def score(yours, theirs):
