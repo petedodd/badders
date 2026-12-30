@@ -5,6 +5,7 @@ Run with:  python3 -m badders.match
 from collections import namedtuple
 
 from badders import opponent as brain
+from badders.dust import Dust
 from badders.look import draw_flight
 from badders.physics import Moment
 from badders.play import BLUE, GREY, RED, WHITE, YELLOW, draw_scene, play
@@ -27,6 +28,7 @@ class Match:
     def __init__(self):
         self.players = {1: Player(0, -3.8, 1, BLUE), -1: Player(0, 3.8, -1, RED)}
         self.slow, self.air = False, True
+        self.effects = False        # dust when a winner lands
         self.power = 0              # -1 soft, 0 normal, 1 hard: back to normal after each shot
         self.set_level(brain.LEVELS[1])
         self.new_game()
@@ -40,6 +42,9 @@ class Match:
             self.slow = not self.slow
         if "a" in pressed:
             self.air = not self.air      # counts from the next hit
+        if "e" in pressed:
+            self.effects = not self.effects
+            self.dust = None
         if "d" in pressed:
             place = brain.LEVELS.index(self.level) + 1
             self.set_level(brain.LEVELS[place % len(brain.LEVELS)])   # after the last, back to the first
@@ -63,7 +68,7 @@ class Match:
         """Send both players to their places for the serve."""
         self.state = "serve"        # then "rally", then "point"; "over" at the end
         self.now = 0                # seconds since the last hit
-        self.swing = None
+        self.swing = self.dust = None
         self.serving = True         # is the shuttle in the air a serve?
         server, self.court = self.score.server, self.score.service_court()
         self.hitter = server        # whoever hit it last (or is about to serve)
@@ -80,6 +85,8 @@ class Match:
         if self.slow:
             dt *= SLOW
         self.now += dt
+        if self.dust:
+            self.dust.update(dt)
         if self.state == "over" and "n" in pressed:
             self.new_game()
         elif self.state == "point" and self.now > PAUSE:
@@ -177,6 +184,8 @@ class Match:
         good = self.landed_in(landing)
         if good:
             why = "in!"
+            if self.effects:
+                self.dust = Dust(self.path)
         elif landing[1] * self.hitter <= 0:
             why = "into the net" if abs(landing[1]) < 1 else "short"
         else:
@@ -191,6 +200,8 @@ class Match:
             self.message += "   Press n for a new game"
 
     def draw(self, canvas, camera):
+        if self.dust and self.dust.is_far(camera):
+            self.dust.draw(canvas, camera)
         draw_scene(canvas, camera, self.players[1], self.players[-1])
         if self.state == "rally":
             draw_flight(canvas, camera, self.path, YELLOW, self.now)
@@ -201,6 +212,8 @@ class Match:
                     camera.line(canvas, (x + side, y, z), (x, y, z - 0.2), BLUE)
         else:
             draw_flight(canvas, camera, self.path[-1:], YELLOW, None)
+        if self.dust and not self.dust.is_far(camera):
+            self.dust.draw(canvas, camera)
         message = self.message
         if self.state == "serve" and self.score.server == 1 and not self.swing:
             message = "Your serve: 1 high, 2 low"
@@ -212,11 +225,11 @@ class Match:
             flying = [m for m in self.path if m.time <= self.now][-1]
             canvas.text(1, 2, f"hit at {self.path[0].speed * 3.6:.0f} km/h   now {flying.speed * 3.6:.0f} km/h"
                               f"   height {flying.position[2]:.1f} m", YELLOW)
-        settings = self.level.name + ("  SLOW MOTION" if self.slow else "") + ("" if self.air else "  NO AIR")
+        settings = self.level.name + ("  SLOW MOTION" if self.slow else "") + ("" if self.air else "  NO AIR") + ("  DUST" if self.effects else "")
         canvas.text(canvas.columns - len(settings) - 1, 0, settings, WHITE)
         power = f"power: {POWERS[self.power]}"
         canvas.text(canvas.columns - len(power) - 1, 1, power, BLUE if self.power else GREY)
-        canvas.text(1, canvas.rows - 2, "s slow motion   a air on/off   d difficulty   g graphics   n new game (when over)", GREY)
+        canvas.text(1, canvas.rows - 2, "s slow motion   a air on/off   d difficulty   e dust on/off   g graphics   n new game (when over)", GREY)
         canvas.text(1, canvas.rows - 1, "1 clear  2 drop  3 smash  4 lift   hold h/l aim   j/k power   arrows +/- p c view   q quit", GREY)
 
 

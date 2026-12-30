@@ -86,6 +86,7 @@ python3 -m badders
 | `d` | Difficulty: easy, medium, hard, expert |
 | `s` | Slow motion |
 | `a` | Air on or off, from the next hit |
+| `e` | Dust on or off: a puff when a winning shot lands (off to start with) |
 | `g` | Braille or pixel graphics |
 | `n` | New game, when the last one is over |
 | `q` | Quit |

@@ -1,7 +1,7 @@
 """Run every test:  python3 -m tests"""
 import importlib
 
-for part in ("physics", "camera", "players", "match", "pixels"):
+for part in ("physics", "camera", "players", "match", "dust", "pixels"):
     try:
         module = importlib.import_module(f"tests.test_{part}")
     except ModuleNotFoundError as error:
